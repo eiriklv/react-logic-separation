@@ -1,15 +1,14 @@
 import { Task } from "../types";
 import { ITasksService } from "../services/tasks.service";
 import { QueryClient, useMutation, useQuery } from "@tanstack/react-query";
-import { useCallback } from "react";
 import { useStableEnvelope } from "../../../../lib/use-stable-envelope";
 
 export interface ITasksModel {
-  tasks: Task[] | undefined;
-  tasksCount: number;
-  isLoading: boolean;
-  isFetching: boolean;
-  isSaving: boolean;
+  useTasks: () => Task[] | undefined;
+  useTasksCount: () => number;
+  useIsLoading: () => boolean;
+  useIsFetching: () => boolean;
+  useIsSaving: () => boolean;
 
   useTasksByOwnerId(selectedOwnerId: string): Task[] | undefined;
   useTasksCountByOwnerId(selectedOwnerId: string): number;
@@ -28,13 +27,16 @@ export function useTasksModel(
   dependencies: TasksModelDependencies,
 ): ITasksModel {
   // Queries
-  const tasksQuery = useQuery<Task[]>(
-    {
-      queryKey: ["tasks"],
-      queryFn: () => dependencies.tasksService.listTasks(),
-    },
-    queryClient,
-  );
+  const useTasksQuery = () => {
+    const tasksQuery = useQuery<Task[]>(
+      {
+        queryKey: ["tasks"],
+        queryFn: () => dependencies.tasksService.listTasks(),
+      },
+      queryClient,
+    );
+    return tasksQuery;
+  };
 
   // Mutations
   const addTaskMutation = useMutation(
@@ -60,36 +62,43 @@ export function useTasksModel(
   );
 
   // Getters
-  const useTasksByOwnerId = useCallback(
-    (selectedOwnerId: string) => {
-      const selectedOwnerIdValue = selectedOwnerId;
-      return tasksQuery.data?.filter(
+  const useTasksByOwnerId = (selectedOwnerId: string) => {
+    const selectedOwnerIdValue = selectedOwnerId;
+    return useTasksQuery().data?.filter(
+      (task) => !selectedOwnerIdValue || task.ownerId === selectedOwnerIdValue,
+    );
+  };
+
+  const useTasksCountByOwnerId = (selectedOwnerId: string) => {
+    const selectedOwnerIdValue = selectedOwnerId;
+    return (
+      useTasksQuery().data?.filter(
         (task) =>
           !selectedOwnerIdValue || task.ownerId === selectedOwnerIdValue,
-      );
-    },
-    [tasksQuery.data],
-  );
-
-  const useTasksCountByOwnerId = useCallback(
-    (selectedOwnerId: string) => {
-      const selectedOwnerIdValue = selectedOwnerId;
-      return (
-        tasksQuery.data?.filter(
-          (task) =>
-            !selectedOwnerIdValue || task.ownerId === selectedOwnerIdValue,
-        ).length || 0
-      );
-    },
-    [tasksQuery.data],
-  );
+      ).length || 0
+    );
+  };
 
   // Computed values
-  const tasks = tasksQuery.data;
-  const tasksCount = tasksQuery.data?.length || 0;
-  const isLoading = tasksQuery.isLoading;
-  const isFetching = tasksQuery.isFetching;
-  const isSaving = tasksQuery.isPending;
+  const useTasks = () => {
+    return useTasksQuery().data;
+  };
+
+  const useTasksCount = () => {
+    return useTasksQuery().data?.length || 0;
+  };
+
+  const useIsLoading = () => {
+    return useTasksQuery().isLoading;
+  };
+
+  const useIsFetching = () => {
+    return useTasksQuery().isFetching;
+  };
+
+  const useIsSaving = () => {
+    return useTasksQuery().isPending;
+  };
 
   // Commands
   const addTask = async (text: string, ownerId: string) => {
@@ -115,11 +124,11 @@ export function useTasksModel(
   };
 
   return useStableEnvelope({
-    tasks,
-    tasksCount,
-    isLoading,
-    isFetching,
-    isSaving,
+    useTasks,
+    useTasksCount,
+    useIsLoading,
+    useIsFetching,
+    useIsSaving,
     useTasksByOwnerId,
     useTasksCountByOwnerId,
     addTask,

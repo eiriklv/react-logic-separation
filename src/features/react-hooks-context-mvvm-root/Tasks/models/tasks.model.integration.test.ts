@@ -19,19 +19,23 @@ describe("TasksModel", () => {
 
     const queryClient = createQueryClient();
 
-    const { result } = renderHook(() =>
+    // Initialize model
+    const { result: model } = renderHook(() =>
       useTasksModel(queryClient, mockDependencies),
     );
 
+    // Pull out getters
+    const { result: tasks } = renderHook(() => model.current.useTasks());
+
     // check that the tasks were loaded
-    await waitFor(() => expect(result.current.tasks).toEqual(initialTasks));
+    await waitFor(() => expect(tasks.current).toEqual(initialTasks));
 
     // add some tasks
-    await result.current.addTask("Solve some hard bug", "user-1");
+    await model.current.addTask("Solve some hard bug", "user-1");
 
     // check that the list of tasks is correct
     await waitFor(() =>
-      expect(result.current.tasks).toEqual([
+      expect(tasks.current).toEqual([
         {
           id: expect.any(String),
           ownerId: "user-1",
@@ -54,21 +58,26 @@ describe("TasksModel", () => {
     };
 
     const queryClient = createQueryClient();
-    const { result } = renderHook(() =>
+
+    // Initialize model
+    const { result: model } = renderHook(() =>
       useTasksModel(queryClient, mockDependencies),
     );
 
+    // Pull out getters
+    const { result: tasks } = renderHook(() => model.current.useTasks());
+
     // check that the tasks were loaded
-    await waitFor(() => expect(result.current.tasks).toEqual(initialTasks));
+    await waitFor(() => expect(tasks.current).toEqual(initialTasks));
 
     // add some tasks
-    await result.current.addTask("Paint house", "user-1");
-    await result.current.addTask("Buy milk", "user-1");
-    await result.current.addTask("Wash car", "user-1");
+    await model.current.addTask("Paint house", "user-1");
+    await model.current.addTask("Buy milk", "user-1");
+    await model.current.addTask("Wash car", "user-1");
 
     // check that the list of tasks is correct
     await waitFor(() =>
-      expect(result.current.tasks).toEqual([
+      expect(tasks.current).toEqual([
         {
           id: expect.any(String),
           text: "Paint house",
@@ -103,18 +112,23 @@ describe("TasksModel", () => {
     };
 
     const queryClient = createQueryClient();
-    const { result } = renderHook(() =>
+
+    // Initialize model
+    const { result: model } = renderHook(() =>
       useTasksModel(queryClient, mockDependencies),
     );
 
+    // Pull out getters
+    const { result: tasks } = renderHook(() => model.current.useTasks());
+
     // check that the tasks were loaded
-    await waitFor(() => expect(result.current.tasks).toEqual(initialTasks));
+    await waitFor(() => expect(tasks.current).toEqual(initialTasks));
 
     // add some tasks
-    await result.current.deleteTask("1");
+    await model.current.deleteTask("1");
 
     // check that the list of tasks is correct
-    await waitFor(() => expect(result.current.tasks).toEqual([]));
+    await waitFor(() => expect(tasks.current).toEqual([]));
   });
 
   it("should not perform deletion if no task id is provided", async () => {
@@ -132,20 +146,25 @@ describe("TasksModel", () => {
     };
 
     const queryClient = createQueryClient();
-    const { result } = renderHook(() =>
+
+    // Initialize model
+    const { result: model } = renderHook(() =>
       useTasksModel(queryClient, mockDependencies),
     );
 
+    // Pull out getters
+    const { result: tasks } = renderHook(() => model.current.useTasks());
+
     // check that the tasks were loaded
-    await waitFor(() => expect(result.current.tasks).toEqual(initialTasks));
+    await waitFor(() => expect(tasks.current).toEqual(initialTasks));
 
     // add some tasks
-    await expect(() => result.current.deleteTask("")).rejects.toThrowError(
+    await expect(() => model.current.deleteTask("")).rejects.toThrowError(
       "Task id must be provided",
     );
 
     // check that the list of tasks is correct
-    await waitFor(() => expect(result.current.tasks).toEqual(initialTasks));
+    await waitFor(() => expect(tasks.current).toEqual(initialTasks));
   });
 
   it("should fail validation when adding empty task", async () => {
@@ -161,25 +180,30 @@ describe("TasksModel", () => {
     };
 
     const queryClient = createQueryClient();
-    const { result } = renderHook(() =>
+
+    // Initialize model
+    const { result: model } = renderHook(() =>
       useTasksModel(queryClient, mockDependencies),
     );
 
+    // Pull out getters
+    const { result: tasks } = renderHook(() => model.current.useTasks());
+
     // check that the tasks were loaded
-    await waitFor(() => expect(result.current.tasks).toEqual(initialTasks));
+    await waitFor(() => expect(tasks.current).toEqual(initialTasks));
 
     // check that adding a task without a category fails
-    await expect(() =>
-      result.current.addTask("Thing", ""),
-    ).rejects.toThrowError("Owner id for task is missing");
+    await expect(() => model.current.addTask("Thing", "")).rejects.toThrowError(
+      "Owner id for task is missing",
+    );
 
     // check that adding a task without text fails
     await expect(() =>
-      result.current.addTask("", "user-1"),
+      model.current.addTask("", "user-1"),
     ).rejects.toThrowError("Task text is missing");
 
     // check that the list of tasks is still the same as before
-    await waitFor(() => expect(result.current.tasks).toEqual(initialTasks));
+    await waitFor(() => expect(tasks.current).toEqual(initialTasks));
   });
 
   it("should provide tasks and counts filtered by category correctly", async () => {
@@ -200,23 +224,29 @@ describe("TasksModel", () => {
     };
 
     const queryClient = createQueryClient();
-    const { result } = renderHook(() =>
+
+    // Initialize model
+    const { result: model } = renderHook(() =>
       useTasksModel(queryClient, mockDependencies),
     );
+
+    // Pull out getters
+    const { result: tasks } = renderHook(() => model.current.useTasks());
+
     let selectedOwnerId = "user-1";
 
     // check that the tasks were loaded
-    await waitFor(() => expect(result.current.tasks).toEqual(initialTasks));
+    await waitFor(() => expect(tasks.current).toEqual(initialTasks));
 
     // create a reference to tasks filtered by category
     const {
-      result: useTasksByOwnerIdResult,
-      rerender: rerenderuseTasksByOwnerId,
-    } = renderHook(() => result.current.useTasksByOwnerId(selectedOwnerId));
+      result: tasksByOwnerIdResult,
+      rerender: rerenderUseTasksByOwnerId,
+    } = renderHook(() => model.current.useTasksByOwnerId(selectedOwnerId));
 
     // check that correct filtered tasks are provided
     await waitFor(() =>
-      expect(useTasksByOwnerIdResult.current).toEqual([
+      expect(tasksByOwnerIdResult.current).toEqual([
         { id: "1", text: "Task 1", ownerId: "user-1" },
         { id: "2", text: "Task 2", ownerId: "user-1" },
       ]),
@@ -224,11 +254,11 @@ describe("TasksModel", () => {
 
     // change the selected category
     selectedOwnerId = "user-2";
-    rerenderuseTasksByOwnerId(selectedOwnerId);
+    rerenderUseTasksByOwnerId(selectedOwnerId);
 
     // check that correct filtered tasks are provided
     await waitFor(() =>
-      expect(useTasksByOwnerIdResult.current).toEqual([
+      expect(tasksByOwnerIdResult.current).toEqual([
         { id: "3", text: "Task 3", ownerId: "user-2" },
         { id: "4", text: "Task 4", ownerId: "user-2" },
       ]),

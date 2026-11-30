@@ -169,7 +169,7 @@ describe("Root Functional (only fake services services)", () => {
 
     // wait for loading to finish
     await waitFor(() =>
-      expect(screen.queryByText(/Loading/)).not.toBeInTheDocument(),
+      expect(screen.queryByText(/loading/)).not.toBeInTheDocument(),
     );
 
     // assert
@@ -178,6 +178,11 @@ describe("Root Functional (only fake services services)", () => {
     expect(screen.getByText(/Task 3/)).toBeInTheDocument();
     expect(screen.getByText(/Task 4/)).toBeInTheDocument();
     expect(screen.getByText(/Count: 4/)).toBeInTheDocument();
+
+    // wait for users in each task to load
+    await waitFor(() =>
+      expect(screen.queryByText(/loading user/)).not.toBeInTheDocument(),
+    );
 
     // act
     await userEvent.selectOptions(
