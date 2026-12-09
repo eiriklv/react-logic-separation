@@ -32,6 +32,16 @@ export class TasksServiceMock implements ITasksService {
       ...this._tasks.filter((task) => task.id !== taskId),
     );
   }
+
+  public async completeTask(taskId: string) {
+    this._tasks.splice(
+      0,
+      this._tasks.length,
+      ...this._tasks.map((task) =>
+        task.id !== taskId ? task : { ...task, completed: true },
+      ),
+    );
+  }
 }
 
 // Service factory

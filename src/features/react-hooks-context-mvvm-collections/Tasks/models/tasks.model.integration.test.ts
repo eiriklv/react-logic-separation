@@ -1,5 +1,5 @@
 import { Task } from "../types";
-import { TasksModelDependencies, useTasksModel } from "./tasks.model";
+import { TasksModelServicesDependencies, useTasksModel } from "./tasks.model";
 import { createQueryClient } from "../utils/create-query-client";
 import { createTasksServiceMock } from "../services/tasks.service.mock";
 import { renderHook, waitFor } from "@testing-library/react";
@@ -13,14 +13,14 @@ describe("TasksModel", () => {
       initialTasks,
     });
 
-    const mockDependencies: TasksModelDependencies = {
+    const mockServices: TasksModelServicesDependencies = {
       tasksService,
     };
 
     const queryClient = createQueryClient();
 
     const { result } = renderHook(() =>
-      useTasksModel(queryClient, mockDependencies),
+      useTasksModel(queryClient, mockServices),
     );
 
     // check that the tasks were loaded
@@ -49,13 +49,13 @@ describe("TasksModel", () => {
       initialTasks,
     });
 
-    const mockDependencies: TasksModelDependencies = {
+    const mockServices: TasksModelServicesDependencies = {
       tasksService,
     };
 
     const queryClient = createQueryClient();
     const { result } = renderHook(() =>
-      useTasksModel(queryClient, mockDependencies),
+      useTasksModel(queryClient, mockServices),
     );
 
     // check that the tasks were loaded
@@ -98,13 +98,13 @@ describe("TasksModel", () => {
       initialTasks,
     });
 
-    const mockDependencies: TasksModelDependencies = {
+    const mockServices: TasksModelServicesDependencies = {
       tasksService,
     };
 
     const queryClient = createQueryClient();
     const { result } = renderHook(() =>
-      useTasksModel(queryClient, mockDependencies),
+      useTasksModel(queryClient, mockServices),
     );
 
     // check that the tasks were loaded
@@ -127,13 +127,13 @@ describe("TasksModel", () => {
       initialTasks,
     });
 
-    const mockDependencies: TasksModelDependencies = {
+    const mockServices: TasksModelServicesDependencies = {
       tasksService,
     };
 
     const queryClient = createQueryClient();
     const { result } = renderHook(() =>
-      useTasksModel(queryClient, mockDependencies),
+      useTasksModel(queryClient, mockServices),
     );
 
     // check that the tasks were loaded
@@ -156,13 +156,13 @@ describe("TasksModel", () => {
       initialTasks,
     });
 
-    const mockDependencies: TasksModelDependencies = {
+    const mockServices: TasksModelServicesDependencies = {
       tasksService,
     };
 
     const queryClient = createQueryClient();
     const { result } = renderHook(() =>
-      useTasksModel(queryClient, mockDependencies),
+      useTasksModel(queryClient, mockServices),
     );
 
     // check that the tasks were loaded
@@ -195,13 +195,13 @@ describe("TasksModel", () => {
       initialTasks,
     });
 
-    const mockDependencies: TasksModelDependencies = {
+    const mockServices: TasksModelServicesDependencies = {
       tasksService,
     };
 
     const queryClient = createQueryClient();
     const { result } = renderHook(() =>
-      useTasksModel(queryClient, mockDependencies),
+      useTasksModel(queryClient, mockServices),
     );
     let selectedOwnerId = "user-1";
 

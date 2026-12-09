@@ -1,7 +1,12 @@
 import { Task } from "../types";
-import { TasksModelDependencies, useTasksModel } from "./tasks.model";
+import {
+  TasksModelDependencies,
+  TasksModelServicesDependencies,
+  useTasksModel,
+} from "./tasks.model";
 import { createQueryClient } from "../utils/create-query-client";
 import { renderHook, waitFor } from "@testing-library/react";
+import { createTestIdGenerator } from "../../../../lib/test-utils";
 
 describe("TasksModel", () => {
   it("should work as expected when adding a single task", async () => {
@@ -11,12 +16,19 @@ describe("TasksModel", () => {
       { id: "1", text: "Solve some hard bug", ownerId: "user-1" },
     ];
 
+    const generateId = createTestIdGenerator(0);
+
     const mockDependencies: TasksModelDependencies = {
+      generateId,
+    };
+
+    const mockServices: TasksModelServicesDependencies = {
       tasksService: {
+        completeTask: vi.fn(),
         addTask: vi.fn(),
         deleteTask: vi.fn(),
         listTasks: vi
-          .fn<TasksModelDependencies["tasksService"]["listTasks"]>()
+          .fn<TasksModelServicesDependencies["tasksService"]["listTasks"]>()
           .mockResolvedValueOnce(initialMockedTasks)
           .mockResolvedValueOnce(mockedTasksAfterAdd),
       },
@@ -24,7 +36,7 @@ describe("TasksModel", () => {
 
     const queryClient = createQueryClient();
     const { result } = renderHook(() =>
-      useTasksModel(queryClient, mockDependencies),
+      useTasksModel(queryClient, mockServices, mockDependencies),
     );
 
     // check that the tasks load initially
@@ -41,10 +53,10 @@ describe("TasksModel", () => {
     await result.current.addTask("Solve some hard bug", "user-1");
 
     // check that the tasks were added the correct amount of times
-    expect(mockDependencies.tasksService.addTask).toHaveBeenCalledOnce();
+    expect(mockServices.tasksService.addTask).toHaveBeenCalledOnce();
 
     // check that the tasks were re-fetched the correct amount of times
-    expect(mockDependencies.tasksService.listTasks).toHaveBeenCalledTimes(2);
+    expect(mockServices.tasksService.listTasks).toHaveBeenCalledTimes(2);
 
     // check that the list of tasks is correct
     await waitFor(() =>
@@ -72,12 +84,19 @@ describe("TasksModel", () => {
       { id: "3", text: "Fake 3", ownerId: "user-3" },
     ];
 
+    const generateId = createTestIdGenerator(0);
+
     const mockDependencies: TasksModelDependencies = {
+      generateId,
+    };
+
+    const mockServices: TasksModelServicesDependencies = {
       tasksService: {
+        completeTask: vi.fn(),
         addTask: vi.fn(async (task) => task),
         deleteTask: vi.fn(),
         listTasks: vi
-          .fn<TasksModelDependencies["tasksService"]["listTasks"]>()
+          .fn<TasksModelServicesDependencies["tasksService"]["listTasks"]>()
           .mockResolvedValueOnce(initialMockedTasks)
           .mockResolvedValueOnce(mockedTasksAfterFirstAdd)
           .mockResolvedValueOnce(mockedTasksAfterSecondAdd)
@@ -87,7 +106,7 @@ describe("TasksModel", () => {
 
     const queryClient = createQueryClient();
     const { result } = renderHook(() =>
-      useTasksModel(queryClient, mockDependencies),
+      useTasksModel(queryClient, mockServices, mockDependencies),
     );
 
     // check that the tasks load initially
@@ -105,10 +124,10 @@ describe("TasksModel", () => {
     await result.current.addTask("Wash car", "user-1");
 
     // check that the tasks were added the correct amount of times
-    expect(mockDependencies.tasksService.addTask).toHaveBeenCalledTimes(3);
+    expect(mockServices.tasksService.addTask).toHaveBeenCalledTimes(3);
 
     // check that the tasks were re-fetched the correct amount of times
-    expect(mockDependencies.tasksService.listTasks).toHaveBeenCalledTimes(4);
+    expect(mockServices.tasksService.listTasks).toHaveBeenCalledTimes(4);
 
     // check that the list of tasks is correct
     await waitFor(() =>
@@ -124,12 +143,19 @@ describe("TasksModel", () => {
     ];
     const mockedTasksAfterDelete: Task[] = [];
 
+    const generateId = createTestIdGenerator(0);
+
     const mockDependencies: TasksModelDependencies = {
+      generateId,
+    };
+
+    const mockServices: TasksModelServicesDependencies = {
       tasksService: {
+        completeTask: vi.fn(),
         addTask: vi.fn(),
         deleteTask: vi.fn(),
         listTasks: vi
-          .fn<TasksModelDependencies["tasksService"]["listTasks"]>()
+          .fn<TasksModelServicesDependencies["tasksService"]["listTasks"]>()
           .mockResolvedValueOnce(initialMockedTasks)
           .mockResolvedValueOnce(mockedTasksAfterDelete),
       },
@@ -137,7 +163,7 @@ describe("TasksModel", () => {
 
     const queryClient = createQueryClient();
     const { result } = renderHook(() =>
-      useTasksModel(queryClient, mockDependencies),
+      useTasksModel(queryClient, mockServices, mockDependencies),
     );
 
     // check that the tasks load initially
@@ -154,10 +180,10 @@ describe("TasksModel", () => {
     await result.current.deleteTask("1");
 
     // check that the tasks were added the correct amount of times
-    expect(mockDependencies.tasksService.deleteTask).toHaveBeenCalledTimes(1);
+    expect(mockServices.tasksService.deleteTask).toHaveBeenCalledTimes(1);
 
     // check that the tasks were re-fetched the correct amount of times
-    expect(mockDependencies.tasksService.listTasks).toHaveBeenCalledTimes(2);
+    expect(mockServices.tasksService.listTasks).toHaveBeenCalledTimes(2);
 
     // check that the list of tasks is correct
     await waitFor(() =>
@@ -172,19 +198,26 @@ describe("TasksModel", () => {
       { id: "1", text: "Fake 1", ownerId: "user-1" },
     ];
 
+    const generateId = createTestIdGenerator(0);
+
     const mockDependencies: TasksModelDependencies = {
+      generateId,
+    };
+
+    const mockServices: TasksModelServicesDependencies = {
       tasksService: {
+        completeTask: vi.fn(),
         addTask: vi.fn(),
         deleteTask: vi.fn(),
         listTasks: vi
-          .fn<TasksModelDependencies["tasksService"]["listTasks"]>()
+          .fn<TasksModelServicesDependencies["tasksService"]["listTasks"]>()
           .mockResolvedValueOnce(initialMockedTasks),
       },
     };
 
     const queryClient = createQueryClient();
     const { result } = renderHook(() =>
-      useTasksModel(queryClient, mockDependencies),
+      useTasksModel(queryClient, mockServices, mockDependencies),
     );
 
     // check that the tasks load initially
@@ -203,10 +236,10 @@ describe("TasksModel", () => {
     );
 
     // check that the tasks were added the correct amount of times
-    expect(mockDependencies.tasksService.deleteTask).toHaveBeenCalledTimes(0);
+    expect(mockServices.tasksService.deleteTask).toHaveBeenCalledTimes(0);
 
     // check that the tasks were re-fetched the correct amount of times
-    expect(mockDependencies.tasksService.listTasks).toHaveBeenCalledTimes(1);
+    expect(mockServices.tasksService.listTasks).toHaveBeenCalledTimes(1);
 
     // check that the list of tasks is correct
     expect(result.current.tasks).toEqual(initialMockedTasks);
@@ -217,19 +250,26 @@ describe("TasksModel", () => {
     // arrange
     const initialMockedTasks: Task[] = [];
 
+    const generateId = createTestIdGenerator(0);
+
     const mockDependencies: TasksModelDependencies = {
+      generateId,
+    };
+
+    const mockServices: TasksModelServicesDependencies = {
       tasksService: {
+        completeTask: vi.fn(),
         addTask: vi.fn(),
         deleteTask: vi.fn(),
         listTasks: vi
-          .fn<TasksModelDependencies["tasksService"]["listTasks"]>()
+          .fn<TasksModelServicesDependencies["tasksService"]["listTasks"]>()
           .mockResolvedValueOnce(initialMockedTasks),
       },
     };
 
     const queryClient = createQueryClient();
     const { result } = renderHook(() =>
-      useTasksModel(queryClient, mockDependencies),
+      useTasksModel(queryClient, mockServices, mockDependencies),
     );
 
     // check that the tasks load initially
@@ -252,10 +292,10 @@ describe("TasksModel", () => {
     ).rejects.toThrowError("Task text is missing");
 
     // check that it never added a task
-    expect(mockDependencies.tasksService.addTask).not.toHaveBeenCalled();
+    expect(mockServices.tasksService.addTask).not.toHaveBeenCalled();
 
     // check that it did not refetch the tasks
-    expect(mockDependencies.tasksService.listTasks).toHaveBeenCalledOnce();
+    expect(mockServices.tasksService.listTasks).toHaveBeenCalledOnce();
 
     // check that the list of tasks is still the same as before
     expect(result.current.tasks).toEqual(initialMockedTasks);
@@ -270,8 +310,15 @@ describe("TasksModel", () => {
       { id: "4", text: "Task 4", ownerId: "user-2" },
     ];
 
+    const generateId = createTestIdGenerator(0);
+
     const mockDependencies: TasksModelDependencies = {
+      generateId,
+    };
+
+    const mockServices: TasksModelServicesDependencies = {
       tasksService: {
+        completeTask: vi.fn(),
         addTask: vi.fn(),
         deleteTask: vi.fn(),
         listTasks: vi.fn(async () => fakeTasks),
@@ -280,7 +327,7 @@ describe("TasksModel", () => {
 
     const queryClient = createQueryClient();
     const { result } = renderHook(() =>
-      useTasksModel(queryClient, mockDependencies),
+      useTasksModel(queryClient, mockServices, mockDependencies),
     );
     let selectedOwnerId = "user-1";
 

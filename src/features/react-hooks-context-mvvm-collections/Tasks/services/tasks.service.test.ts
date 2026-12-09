@@ -207,5 +207,51 @@ describe.each([
       // assert
       expect(tasksAfterDelete).toEqual(initialTasks);
     });
+
+    it("should reflect completed tasks", async () => {
+      // arrange
+      const task: Task = {
+        id: "abc",
+        text: "New task",
+        ownerId: "user-1",
+      };
+
+      const initialTasks: Task[] = [task];
+
+      const updatedTasks: Task[] = [
+        {
+          ...task,
+          completed: true,
+        },
+      ];
+
+      const sdkMock: SdkDependencies = {
+        listTasks: vi
+          .fn<SdkDependencies["listTasks"]>()
+          .mockResolvedValueOnce(initialTasks)
+          .mockResolvedValueOnce(updatedTasks),
+        upsertTask: vi.fn(),
+        deleteTask: vi.fn(),
+      };
+
+      const tasksServiceDependencies: TasksServiceDependencies = {
+        initialTasks,
+      };
+
+      const tasksService = createService(sdkMock, tasksServiceDependencies);
+
+      // act
+      const tasksBeforeAdd = await tasksService.listTasks();
+
+      // assert
+      expect(tasksBeforeAdd).toEqual(initialTasks);
+
+      // act
+      await tasksService.completeTask(task.id);
+      const tasksAfterCompleted = await tasksService.listTasks();
+
+      // assert
+      expect(tasksAfterCompleted).toEqual(updatedTasks);
+    });
   });
 });

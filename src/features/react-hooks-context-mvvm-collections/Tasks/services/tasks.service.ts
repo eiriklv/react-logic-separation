@@ -17,6 +17,7 @@ export interface ITasksService {
   listTasks(): Promise<Task[]>;
   addTask(newTask: Task): Promise<Task>;
   deleteTask(taskId: string): Promise<void>;
+  completeTask(taskId: string): Promise<void>;
 }
 
 export type SdkDependencies = Pick<
@@ -48,6 +49,18 @@ export class TasksService implements ITasksService {
 
   public async deleteTask(taskId: string) {
     await this._sdk.deleteTask(taskId);
+  }
+
+  public async completeTask(taskId: string) {
+    const selectedTask = (await this._sdk.listTasks()).find(
+      (task) => task.id === taskId,
+    );
+
+    if (!selectedTask) {
+      return;
+    }
+
+    await this._sdk.upsertTask({ ...selectedTask, completed: true });
   }
 }
 

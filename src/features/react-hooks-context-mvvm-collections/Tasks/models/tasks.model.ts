@@ -1,9 +1,14 @@
 import { Task } from "../types";
 import { ITasksService } from "../services/tasks.service";
 import { useCallback, useMemo } from "react";
-import { createCollection, useLiveQuery } from "@tanstack/react-db";
+import {
+  createCollection,
+  createOptimisticAction,
+  useLiveQuery,
+} from "@tanstack/react-db";
 import { queryCollectionOptions } from "@tanstack/query-db-collection";
 import { QueryClient } from "@tanstack/query-core";
+import { generateId } from "../../../../lib/utils";
 
 export interface ITasksModel {
   tasks: Task[] | undefined;
@@ -14,13 +19,17 @@ export interface ITasksModel {
   useTasksByOwnerId(selectedOwnerId: string): Task[] | undefined;
   useTasksCountByOwnerId(selectedOwnerId: string): number;
 
-  addTask(text: string, ownerId: string): void;
-  deleteTask(taskId: string): void;
+  addTask(text: string, ownerId: string): Promise<void>;
+  deleteTask(taskId: string): Promise<void>;
+  completeTask(taskId: string): Promise<void>;
 }
 
 // Types and interfaces
 export type TasksModelServicesDependencies = {
-  tasksService: Pick<ITasksService, "addTask" | "deleteTask" | "listTasks">;
+  tasksService: Pick<
+    ITasksService,
+    "addTask" | "deleteTask" | "listTasks" | "completeTask"
+  >;
 };
 
 export type TasksModelDependencies = {
@@ -30,7 +39,7 @@ export type TasksModelDependencies = {
 export function useTasksModel(
   queryClient: QueryClient,
   services: TasksModelServicesDependencies,
-  dependencies: TasksModelDependencies,
+  dependencies: TasksModelDependencies = { generateId },
 ): ITasksModel {
   // Collections
   const tasksCollection = useMemo(
@@ -42,22 +51,59 @@ export function useTasksModel(
           queryClient,
           queryFn: () => services.tasksService.listTasks(),
           getKey: (item) => item.id,
-          onInsert: async ({ transaction, collection }) => {
-            await services.tasksService.addTask(
-              transaction.mutations[0].modified,
-            );
-            await collection.utils.refetch();
-          },
-          onDelete: async ({ transaction, collection }) => {
-            await services.tasksService.deleteTask(
-              transaction.mutations[0].modified.id,
-            );
-            await collection.utils.refetch();
-          },
         }),
       ),
     [queryClient, services.tasksService],
   );
+
+  // Actions
+  const addTodoAction = createOptimisticAction<Task>({
+    onMutate: (task) => {
+      // Instantly applies local optimistic state
+      tasksCollection.insert(task);
+    },
+    mutationFn: async (task) => {
+      // Persist the todo to your backend
+      const result = await services.tasksService.addTask(task);
+
+      // IMPORTANT: Ensure server writes have synced back before returning
+      // This ensures the optimistic state can be safely discarded
+      await tasksCollection.utils.refetch();
+
+      return result;
+    },
+  });
+
+  const deleteTaskAction = createOptimisticAction<string>({
+    onMutate: (taskId) => {
+      // Instantly applies local optimistic state
+      tasksCollection.delete(taskId);
+    },
+    mutationFn: async (taskId) => {
+      // Persist the todo to your backend
+      await services.tasksService.deleteTask(taskId);
+
+      // IMPORTANT: Ensure server writes have synced back before returning
+      // This ensures the optimistic state can be safely discarded
+      await tasksCollection.utils.refetch();
+    },
+  });
+
+  const completeTaskAction = createOptimisticAction<string>({
+    onMutate: () => {
+      // This action does not have any optimistic update,
+      // to simulate a case where the server action might be non-deterministic
+      // or somehow too complex to model in the consumer layer
+    },
+    mutationFn: async (taskId) => {
+      // Persist the todo to your backend
+      await services.tasksService.completeTask(taskId);
+
+      // IMPORTANT: Ensure server writes have synced back before returning
+      // This ensures the optimistic state can be safely discarded
+      await tasksCollection.utils.refetch();
+    },
+  });
 
   // Queries
   const tasksQuery = useLiveQuery({
@@ -96,7 +142,7 @@ export function useTasksModel(
   const isReady = tasksQuery.isReady;
 
   // Commands
-  const addTask = (text: string, ownerId: string) => {
+  const addTask = async (text: string, ownerId: string) => {
     // Validation
     if (!text) {
       throw new Error("Task text is missing");
@@ -106,16 +152,35 @@ export function useTasksModel(
       throw new Error("Owner id for task is missing");
     }
 
-    tasksCollection.insert({ id: dependencies.generateId(), text, ownerId });
+    // Apply the action
+    await addTodoAction({
+      id: dependencies.generateId(),
+      text,
+      ownerId,
+    }).when("settled");
   };
 
-  const deleteTask = (taskId: string) => {
+  const deleteTask = async (taskId: string) => {
     // Validation
     if (!taskId) {
       throw new Error("Task id must be provided");
     }
 
-    tasksCollection.delete(taskId);
+    // Apply the action
+    await deleteTaskAction(taskId).when("settled");
+  };
+
+  // Domain operations
+  const completeTask = async (taskId: string) => {
+    if (!taskId) {
+      throw new Error("Task id must be provided");
+    }
+
+    // Apply the action
+    await completeTaskAction(taskId).when("settled");
+
+    // Refresh the collection
+    await tasksCollection.utils.refetch();
   };
 
   return {
@@ -127,5 +192,6 @@ export function useTasksModel(
     useTasksCountByOwnerId,
     addTask,
     deleteTask,
+    completeTask,
   };
 }
