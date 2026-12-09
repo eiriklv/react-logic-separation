@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { useSignalValue } from "../../../../../lib/use-signal-value";
 import defaultDependencies, {
   TaskListViewModelDependencies,
@@ -35,13 +36,21 @@ export const useTaskListViewModel = ({
   // Pull out what we need from the models
   const { tasksModel, selectedFiltersModel } = models;
 
-  return {
-    tasks: useSignalValue(
-      tasksModel.getTasksByOwnerId(selectedFiltersModel.selectedOwnerId),
-    ),
-    tasksCount: useSignalValue(
+  // Create any applicable signal instances
+  const tasksByOwnerId = useMemo(
+    () => tasksModel.getTasksByOwnerId(selectedFiltersModel.selectedOwnerId),
+    [selectedFiltersModel.selectedOwnerId, tasksModel],
+  );
+
+  const tasksCountByOwnerId = useMemo(
+    () =>
       tasksModel.getTasksCountByOwnerId(selectedFiltersModel.selectedOwnerId),
-    ),
+    [selectedFiltersModel.selectedOwnerId, tasksModel],
+  );
+
+  return {
+    tasks: useSignalValue(tasksByOwnerId),
+    tasksCount: useSignalValue(tasksCountByOwnerId),
     isLoading: useSignalValue(tasksModel.isLoading),
     isFetching: useSignalValue(tasksModel.isFetching),
     isSaving: useSignalValue(tasksModel.isSaving),
