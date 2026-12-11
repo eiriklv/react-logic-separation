@@ -57,21 +57,21 @@ export function useTasksModel(
   );
 
   // Actions
-  const addTodoAction = createOptimisticAction<Task>({
-    onMutate: (task) => {
+  const addTaskAction = createOptimisticAction<Task>({
+    onMutate: (newTask) => {
       // Instantly applies local optimistic state
-      tasksCollection.insert(task);
+      tasksCollection.insert(newTask)
     },
-    mutationFn: async (task) => {
+    mutationFn: async (newTask) => {
       // Persist the todo to your backend
-      const result = await services.tasksService.addTask(task);
+      const result = services.tasksService.addTask(newTask)
 
       // IMPORTANT: Ensure server writes have synced back before returning
       // This ensures the optimistic state can be safely discarded
-      await tasksCollection.utils.refetch();
+      await tasksCollection.utils.refetch()
 
       return result;
-    },
+    }
   });
 
   const deleteTaskAction = createOptimisticAction<string>({
@@ -102,7 +102,7 @@ export function useTasksModel(
       // IMPORTANT: Ensure server writes have synced back before returning
       // This ensures the optimistic state can be safely discarded
       await tasksCollection.utils.refetch();
-    },
+    }
   });
 
   // Queries
@@ -152,12 +152,7 @@ export function useTasksModel(
       throw new Error("Owner id for task is missing");
     }
 
-    // Apply the action
-    await addTodoAction({
-      id: dependencies.generateId(),
-      text,
-      ownerId,
-    }).when("settled");
+    await addTaskAction({ id: dependencies.generateId(), text, ownerId }).when('settled');
   };
 
   const deleteTask = async (taskId: string) => {

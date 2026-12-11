@@ -31,8 +31,8 @@ describe("TasksModel", () => {
           .fn<TasksModelServicesDependencies["tasksService"]["listTasks"]>()
           .mockResolvedValueOnce(initialMockedTasks)
           .mockResolvedValueOnce(mockedTasksAfterAdd),
-      },
-    };
+      }
+    }
 
     const queryClient = createQueryClient();
     const { result } = renderHook(() =>
@@ -101,8 +101,8 @@ describe("TasksModel", () => {
           .mockResolvedValueOnce(mockedTasksAfterFirstAdd)
           .mockResolvedValueOnce(mockedTasksAfterSecondAdd)
           .mockResolvedValueOnce(mockedTasksAfterThirdAdd),
-      },
-    };
+      }
+    }
 
     const queryClient = createQueryClient();
     const { result } = renderHook(() =>
