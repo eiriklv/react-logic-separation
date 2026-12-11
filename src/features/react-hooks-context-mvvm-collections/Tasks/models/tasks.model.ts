@@ -173,9 +173,6 @@ export function useTasksModel(
 
     // Apply the action
     await completeTaskAction(taskId).when("settled");
-
-    // Refresh the collection
-    await tasksCollection.utils.refetch();
   };
 
   return {
