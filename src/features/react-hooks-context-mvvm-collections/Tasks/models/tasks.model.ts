@@ -152,6 +152,7 @@ export function useTasksModel(
       throw new Error("Owner id for task is missing");
     }
 
+    // Apply the action
     await addTaskAction({ id: dependencies.generateId(), text, ownerId }).when('settled');
   };
 
@@ -165,8 +166,8 @@ export function useTasksModel(
     await deleteTaskAction(taskId).when("settled");
   };
 
-  // Domain operations
   const completeTask = async (taskId: string) => {
+    // Validation
     if (!taskId) {
       throw new Error("Task id must be provided");
     }
