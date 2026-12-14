@@ -229,6 +229,7 @@ describe.each([
         listTasks: vi
           .fn<SdkDependencies["listTasks"]>()
           .mockResolvedValueOnce(initialTasks)
+          .mockResolvedValueOnce(initialTasks)
           .mockResolvedValueOnce(updatedTasks),
         upsertTask: vi.fn(),
         deleteTask: vi.fn(),

@@ -16,7 +16,7 @@ describe("TasksModel", () => {
       { id: "1", text: "Solve some hard bug", ownerId: "user-1" },
     ];
 
-    const generateId = createTestIdGenerator(0);
+    const generateId = createTestIdGenerator(1);
 
     const mockDependencies: TasksModelDependencies = {
       generateId,
@@ -31,8 +31,8 @@ describe("TasksModel", () => {
           .fn<TasksModelServicesDependencies["tasksService"]["listTasks"]>()
           .mockResolvedValueOnce(initialMockedTasks)
           .mockResolvedValueOnce(mockedTasksAfterAdd),
-      }
-    }
+      },
+    };
 
     const queryClient = createQueryClient();
     const { result } = renderHook(() =>
@@ -84,7 +84,7 @@ describe("TasksModel", () => {
       { id: "3", text: "Fake 3", ownerId: "user-3" },
     ];
 
-    const generateId = createTestIdGenerator(0);
+    const generateId = createTestIdGenerator(1);
 
     const mockDependencies: TasksModelDependencies = {
       generateId,
@@ -101,8 +101,8 @@ describe("TasksModel", () => {
           .mockResolvedValueOnce(mockedTasksAfterFirstAdd)
           .mockResolvedValueOnce(mockedTasksAfterSecondAdd)
           .mockResolvedValueOnce(mockedTasksAfterThirdAdd),
-      }
-    }
+      },
+    };
 
     const queryClient = createQueryClient();
     const { result } = renderHook(() =>
@@ -143,7 +143,7 @@ describe("TasksModel", () => {
     ];
     const mockedTasksAfterDelete: Task[] = [];
 
-    const generateId = createTestIdGenerator(0);
+    const generateId = createTestIdGenerator(1);
 
     const mockDependencies: TasksModelDependencies = {
       generateId,
@@ -198,7 +198,7 @@ describe("TasksModel", () => {
       { id: "1", text: "Fake 1", ownerId: "user-1" },
     ];
 
-    const generateId = createTestIdGenerator(0);
+    const generateId = createTestIdGenerator(1);
 
     const mockDependencies: TasksModelDependencies = {
       generateId,
@@ -250,7 +250,7 @@ describe("TasksModel", () => {
     // arrange
     const initialMockedTasks: Task[] = [];
 
-    const generateId = createTestIdGenerator(0);
+    const generateId = createTestIdGenerator(1);
 
     const mockDependencies: TasksModelDependencies = {
       generateId,
@@ -310,7 +310,7 @@ describe("TasksModel", () => {
       { id: "4", text: "Task 4", ownerId: "user-2" },
     ];
 
-    const generateId = createTestIdGenerator(0);
+    const generateId = createTestIdGenerator(1);
 
     const mockDependencies: TasksModelDependencies = {
       generateId,

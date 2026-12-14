@@ -56,6 +56,11 @@ describe("Root Functional (only fake services services)", () => {
       expect(screen.queryByText(/Loading/)).not.toBeInTheDocument(),
     );
 
+    // wait for users in each task to load
+    await waitFor(() =>
+      expect(screen.queryByText(/loading user/)).not.toBeInTheDocument(),
+    );
+
     // act
     await userEvent.click(screen.getByRole("button", { name: "X" }));
 
@@ -172,17 +177,17 @@ describe("Root Functional (only fake services services)", () => {
       expect(screen.queryByText(/loading/)).not.toBeInTheDocument(),
     );
 
+    // wait for users in each task to load
+    await waitFor(() =>
+      expect(screen.queryByText(/loading user/)).not.toBeInTheDocument(),
+    );
+
     // assert
     expect(screen.getByText(/Task 1/)).toBeInTheDocument();
     expect(screen.getByText(/Task 2/)).toBeInTheDocument();
     expect(screen.getByText(/Task 3/)).toBeInTheDocument();
     expect(screen.getByText(/Task 4/)).toBeInTheDocument();
     expect(screen.getByText(/Count: 4/)).toBeInTheDocument();
-
-    // wait for users in each task to load
-    await waitFor(() =>
-      expect(screen.queryByText(/loading user/)).not.toBeInTheDocument(),
-    );
 
     // act
     await userEvent.selectOptions(

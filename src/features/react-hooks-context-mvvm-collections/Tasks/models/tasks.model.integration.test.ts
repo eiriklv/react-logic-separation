@@ -71,12 +71,12 @@ describe("TasksModel", () => {
       expect(result.current.tasks).toEqual([
         {
           id: expect.any(String),
-          text: "Paint house",
+          text: "Buy milk",
           ownerId: "user-1",
         },
         {
           id: expect.any(String),
-          text: "Buy milk",
+          text: "Paint house",
           ownerId: "user-1",
         },
         {

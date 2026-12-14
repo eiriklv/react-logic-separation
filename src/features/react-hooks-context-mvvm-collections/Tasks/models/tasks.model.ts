@@ -8,7 +8,7 @@ import {
 } from "@tanstack/react-db";
 import { queryCollectionOptions } from "@tanstack/query-db-collection";
 import { QueryClient } from "@tanstack/query-core";
-import { generateId } from "../../../../lib/utils";
+import { generateId, toPlain } from "../../../../lib/utils";
 
 export interface ITasksModel {
   tasks: Task[] | undefined;
@@ -60,18 +60,18 @@ export function useTasksModel(
   const addTaskAction = createOptimisticAction<Task>({
     onMutate: (newTask) => {
       // Instantly applies local optimistic state
-      tasksCollection.insert(newTask)
+      tasksCollection.insert(newTask);
     },
     mutationFn: async (newTask) => {
       // Persist the todo to your backend
-      const result = services.tasksService.addTask(newTask)
+      const result = services.tasksService.addTask(newTask);
 
       // IMPORTANT: Ensure server writes have synced back before returning
       // This ensures the optimistic state can be safely discarded
-      await tasksCollection.utils.refetch()
+      await tasksCollection.utils.refetch();
 
       return result;
-    }
+    },
   });
 
   const deleteTaskAction = createOptimisticAction<string>({
@@ -102,44 +102,45 @@ export function useTasksModel(
       // IMPORTANT: Ensure server writes have synced back before returning
       // This ensures the optimistic state can be safely discarded
       await tasksCollection.utils.refetch();
-    }
+    },
   });
 
   // Queries
   const tasksQuery = useLiveQuery({
-    query: (q) => q.from({ task: tasksCollection }),
+    query: (q) =>
+      q.from({ task: tasksCollection }).orderBy(({ task }) => task.text, "asc"),
   });
+
+  // Computed values
+  const tasks = toPlain(tasksQuery.data);
+  const tasksCount = tasksQuery.data?.length || 0;
+  const isLoading = tasksQuery.isLoading;
+  const isReady = tasksQuery.isReady;
 
   // Getters
   const useTasksByOwnerId = useCallback(
     (selectedOwnerId: string) => {
       const selectedOwnerIdValue = selectedOwnerId;
-      return tasksQuery.data?.filter(
+      return tasks.filter(
         (task) =>
           !selectedOwnerIdValue || task.ownerId === selectedOwnerIdValue,
       );
     },
-    [tasksQuery.data],
+    [tasks],
   );
 
   const useTasksCountByOwnerId = useCallback(
     (selectedOwnerId: string) => {
       const selectedOwnerIdValue = selectedOwnerId;
       return (
-        tasksQuery.data?.filter(
+        tasks.filter(
           (task) =>
             !selectedOwnerIdValue || task.ownerId === selectedOwnerIdValue,
         ).length || 0
       );
     },
-    [tasksQuery.data],
+    [tasks],
   );
-
-  // Computed values
-  const tasks = tasksQuery.data;
-  const tasksCount = tasksQuery.data?.length || 0;
-  const isLoading = tasksQuery.isLoading;
-  const isReady = tasksQuery.isReady;
 
   // Commands
   const addTask = async (text: string, ownerId: string) => {
@@ -153,7 +154,9 @@ export function useTasksModel(
     }
 
     // Apply the action
-    await addTaskAction({ id: dependencies.generateId(), text, ownerId }).when('settled');
+    await addTaskAction({ id: dependencies.generateId(), text, ownerId }).when(
+      "settled",
+    );
   };
 
   const deleteTask = async (taskId: string) => {

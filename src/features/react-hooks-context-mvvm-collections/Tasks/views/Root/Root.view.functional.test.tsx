@@ -198,6 +198,11 @@ describe("Root Integration (view-model layer services)", () => {
     expect(screen.getByText(/Task 4/)).toBeInTheDocument();
     expect(screen.getByText(/Count: 4/)).toBeInTheDocument();
 
+    // wait for loading to finish
+    await waitFor(() =>
+      expect(screen.queryByText(/loading user/)).not.toBeInTheDocument(),
+    );
+
     // act
     await userEvent.selectOptions(
       screen.getByRole("combobox", { name: "Owner:" }),
