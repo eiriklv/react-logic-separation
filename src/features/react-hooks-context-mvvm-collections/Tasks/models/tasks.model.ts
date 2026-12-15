@@ -1,14 +1,11 @@
 import { Task } from "../types";
 import { ITasksService } from "../services/tasks.service";
 import { useCallback, useMemo } from "react";
-import {
-  createCollection,
-  createOptimisticAction,
-  useLiveQuery,
-} from "@tanstack/react-db";
+import { useLiveQuery } from "@tanstack/react-db";
 import { queryCollectionOptions } from "@tanstack/query-db-collection";
 import { QueryClient } from "@tanstack/query-core";
 import { generateId, toPlain } from "../../../../lib/utils";
+import { createCollection, createOptimisticAction } from "@tanstack/db";
 
 export interface ITasksModel {
   tasks: Task[] | undefined;
